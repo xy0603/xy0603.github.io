@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小宝，生日快乐！</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+            background-color: #1a1a2e;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        
+        /* 初始页面样式 */
+        .main-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        
+        .container {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(255,159,64,0.2);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 1s forwards;
+            max-width: 90%;
+            width: 500px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .cake {
+            font-size: 8rem; /* 蛋糕尺寸从5rem增大到8rem，更大更醒目 */
+            margin-bottom: 1rem;
+            animation: bounceRotate 2s infinite;
+        }
+        
+        .title {
+            font-size: 2.5rem;
+            color: #e74c3c;
+            margin-bottom: 1.5rem;
+        }
+        
+        #dynamicText {
+            font-size: 1.2rem;
+            color: #333;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .show {
+            opacity: 1 !important;
+        }
+        
+        .btn {
+            padding: 0.8rem 2rem;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+        .btn:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+        
+        /* 惊喜页面样式 */
+        .surprise-page {
+            display: none;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .surprise-title {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 2rem;
+            color: white;
+            font-size: 2rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        /* 悬浮窗口弹幕容器 */
+        #danmakuContainer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+        
+        /* 悬浮窗口样式 */
+        .danmaku {
+            position: absolute;
+            padding: 10px 16px;
+            border-radius: 6px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            font-size: 13px;
+            font-weight: 500;
+            color: #fff;
+            text-align: center;
+            white-space: nowrap;
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        
+        /* 动画关键帧 */
+        @keyframes bounceRotate {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+        
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.8); }
+            70% { opacity: 1; transform: scale(1.05); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateY(-20px) scale(0.9); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 初始页面 -->
+    <div class="main-page">
+        <div class="container">
+            <div class="cake">🎂</div>
+            <h1 class="title">小宝，生日快乐！</h1>
+            <p id="dynamicText"></p>
+            <button class="btn" onclick="showSurprisePage()">点击解锁惊喜</button>
+        </div>
+    </div>
+    
+    <!-- 惊喜页面 -->
+    <div class="surprise-page">
+        <h1 class="surprise-title"></h1>
+        <div id="danmakuContainer"></div>
+    </div>
+
+    <script>
+        // 1. 初始页面文字逐字显示
+        const text = "天天开心哦~\n";
+        const textElement = document.getElementById("dynamicText");
+        let index = 0;
+        
+        function typeText() {
+            if (index < text.length) {
+                const char = text[index] === "\n" ? "<br>" : text[index];
+                textElement.innerHTML += char;
+                textElement.classList.add("show");
+                index++;
+                setTimeout(typeText, 150);
+            }
+        }
+        window.onload = typeText;
+        
+        // 2. 页面切换
+        function showSurprisePage() {
+            document.querySelector(".main-page").style.display = "none";
+            document.querySelector(".surprise-page").style.display = "block";
+            startDanmakus();
+        }
+        
+        // 3. 高密度悬浮窗口弹幕（核心调整）
+        function startDanmakus() {
+            // 祝福文案库
+            const messages = [
+                "梦想成真", "我一直在你身边", "早点休息", "顺顺利利",
+                "今天要开心哦", "今天过得开心嘛", "多喝水哦～", "天冷了，多穿衣服",
+                "记得吃水果", "别熬夜", "天天开心", "好好照顾自己", "万事如意",
+                "加油呀", "一切都会好的", "你超棒的", "元气满满", "保持微笑",
+                "好运连连", "平安喜乐", "万事顺意", "被世界温柔以待", "生日快乐",
+                "新的一岁更精彩", "要幸福呀", "生日快乐", "照顾好自己", "开心最重要"
+            ];
+            
+            // 窗口背景色库
+            const bgColors = [
+                "#4a6fa5", "#60a3bc", "#3c6382", "#e55039", "#eb2f06", 
+                "#c0392b", "#27ae60", "#218c74", "#16a085", "#8e44ad", 
+                "#9b59b6", "#7d3c98", "#f39c12", "#e67e22", "#d35400"
+            ];
+            
+            // 生成单个悬浮窗口
+            function createDanmaku() {
+                const container = document.getElementById("danmakuContainer");
+                const danmaku = document.createElement("div");
+                danmaku.className = "danmaku";
+                
+                // 随机属性
+                danmaku.innerText = messages[Math.floor(Math.random() * messages.length)];
+                danmaku.style.backgroundColor = bgColors[Math.floor(Math.random() * bgColors.length)];
+                danmaku.style.left = `${Math.random() * 75 + 5}%`;
+                danmaku.style.top = `${Math.random() * 75 + 5}%`;
+                const stayTime = Math.random() * 5000 + 5000;
+                
+                container.appendChild(danmaku);
+                
+                // 弹出动画
+                setTimeout(() => {
+                    danmaku.style.animation = "popIn 0.5s forwards";
+                }, 10);
+                
+                // 延迟消失
+                setTimeout(() => {
+                    danmaku.style.animation = "fadeOut 0.5s forwards";
+                    setTimeout(() => danmaku.remove(), 500);
+                }, stayTime);
+            }
+            
+            // 初始批量生成30个窗口
+            for (let i = 0; i < 30; i++) {
+                setTimeout(createDanmaku, i * 150);
+            }
+            
+            // 持续生成新窗口
+            setInterval(createDanmaku, 500);
+        }
+    </script>
+</body>
+</html>
